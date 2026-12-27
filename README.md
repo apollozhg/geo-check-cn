@@ -140,7 +140,7 @@ Cursor / Claude Desktop 配置示例见 [`examples/mcp.json`](examples/mcp.json)
 ## 开发
 
 ```bash
-git clone https://github.com/lesiai/geo-check-cn.git
+git clone https://github.com/apollozhg/geo-check-cn.git
 cd geo-check-cn
 npm test          # 使用 node:test，无需安装依赖
 npm run demo      # 离线演示
