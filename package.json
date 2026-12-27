@@ -1,0 +1,55 @@
+{
+  "name": "geo-check-cn",
+  "version": "0.1.0",
+  "description": "中文 AI 可见性单页体检：检查豆包、元宝、Kimi、DeepSeek 能否抓取、提取并引用你的网页。",
+  "type": "module",
+  "bin": {
+    "geo-check": "bin/geo-check.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "fixtures",
+    "examples",
+    "scripts",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node bin/geo-check.js --demo",
+    "examples": "node scripts/build-examples.mjs",
+    "check": "node --check bin/geo-check.js && node --check src/cli.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "geo",
+    "ai-visibility",
+    "llm-seo",
+    "aio",
+    "geo-audit",
+    "中文GEO",
+    "AI可见性",
+    "豆包",
+    "元宝",
+    "Kimi",
+    "DeepSeek",
+    "robots.txt",
+    "llms.txt",
+    "mcp",
+    "cli"
+  ],
+  "author": "LesiAI",
+  "homepage": "https://lesiai.cn",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lesiai/geo-check-cn.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lesiai/geo-check-cn/issues"
+  },
+  "license": "MIT"
+}

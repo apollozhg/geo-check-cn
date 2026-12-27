@@ -1,0 +1,8 @@
+User-agent: Bytespider
+Disallow: /
+
+User-agent: KimiBot
+Disallow: /
+
+User-agent: *
+Allow: /

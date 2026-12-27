@@ -1,0 +1,7 @@
+node_modules/
+geo-check-fix/
+geo-check-fix-*/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.tgz
