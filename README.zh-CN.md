@@ -23,7 +23,7 @@
 - 直接下载：[源码 zip](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.zip) · [npm 包 tgz](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.tgz) · [源码 tar.gz](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.tar.gz)
 - 下载后解压，用 Node.js 18+ 直接运行：`node bin/geo-check.js https://你的网站.com`
 - 也可以离线安装：`npm install -g ./geo-check-cn-0.1.0.tgz`
-- 校验值见 [SHA256SUMS.txt](https://www.lesiai.cn/geo-check/downloads/SHA256SUMS.txt)：zip `3e962ec6…42b7d`，tgz `e218bf92…0405`，tar.gz `b96618f5…f6b1`。
+- 校验值见 [SHA256SUMS.txt](https://www.lesiai.cn/geo-check/downloads/SHA256SUMS.txt)：zip `46f3091c…8bb14`，tgz `222e7b6c…77c9`，tar.gz `dd43f2f2…cf1e`。
 
 ## 快速开始
 

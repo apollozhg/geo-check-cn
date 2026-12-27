@@ -24,7 +24,7 @@ English | [简体中文](README.zh-CN.md)
 - Direct downloads: [source zip](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.zip) · [npm tarball](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.tgz) · [source tar.gz](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.tar.gz)
 - After extracting, run with Node.js 18+: `node bin/geo-check.js https://your-site.com`
 - Or install offline: `npm install -g ./geo-check-cn-0.1.0.tgz`
-- Checksums: [SHA256SUMS.txt](https://www.lesiai.cn/geo-check/downloads/SHA256SUMS.txt) (zip `3e962ec6…42b7d`, tgz `e218bf92…0405`, tar.gz `b96618f5…f6b1`).
+- Checksums: [SHA256SUMS.txt](https://www.lesiai.cn/geo-check/downloads/SHA256SUMS.txt) (zip `46f3091c…8bb14`, tgz `222e7b6c…77c9`, tar.gz `dd43f2f2…cf1e`).
 
 ## Quick start
 
