@@ -60,6 +60,21 @@ test('audit：报告与 JSON 输出结构稳定', async () => {
   assert.match(comparison, /100\/100/);
 });
 
+test('audit：英文报告与 JSON 保持字段名不变', async () => {
+  const before = await auditUrl(DEMO_URL, { fetcher: createDemoFetcher('before') });
+  const en = renderMarkdown(before, { lang: 'en' });
+  assert.match(en, /# Chinese AI Visibility Audit Report/);
+  assert.match(en, /## Score: 27 \/ 100 · Grade D \(Critical\)/);
+  assert.match(en, /Doubao crawler \(Bytespider\) is allowed/);
+  assert.match(en, /## Priority fixes/);
+  assert.match(en, /https:\/\/lesiai\.cn/);
+  assert.ok(!/体检网址|优先修复清单/.test(en));
+
+  const comparisonEn = renderComparison(before, await auditUrl(DEMO_URL, { fetcher: createDemoFetcher('before') }), { lang: 'en' });
+  assert.match(comparisonEn, /before vs after/);
+  assert.match(comparisonEn, /\| Total \| 27\/100/);
+});
+
 test('audit：访问失败时抛出 AuditError', async () => {
   const notFound = async () => ({
     ok: false,

@@ -45,7 +45,7 @@ test('mcp：tools/call geo_check 返回报告', async () => {
   const payload = JSON.parse(res.result.content[0].text);
   assert.equal(payload.tool, 'geo-check-cn');
   assert.ok(payload.total < 45);
-  assert.deepEqual(payload.summary.blockedEngines, ['豆包', 'Kimi']);
+  assert.deepEqual(payload.summary.blockedEngines, ['Doubao', 'Kimi']);
 });
 
 test('mcp：tools/call geo_fix 返回修复包文本', async () => {
@@ -95,5 +95,5 @@ test('mcp：抓取异常变成 isError 结果而不是崩溃', async () => {
     params: { name: 'geo_check', arguments: { url: 'https://example.com/' } },
   }, failingAudit);
   assert.equal(res.result.isError, true);
-  assert.match(res.result.content[0].text, /体检失败/);
+  assert.match(res.result.content[0].text, /Audit failed/);
 });

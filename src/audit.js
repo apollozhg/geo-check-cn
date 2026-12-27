@@ -169,6 +169,9 @@ export async function auditUrl(input, options = {}) {
     imgAltCount: page.imgAltCount,
     jsonLdTypes: page.jsonLd.types,
     jsonLdParseErrors: page.jsonLd.parseErrors,
+    scriptCount: page.scriptCount,
+    ogSiteName: page.ogSiteName,
+    ogTitle: page.ogTitle,
     updated: page.updated || pageRes.headers['last-modified'] || '',
     robots: {
       exists: robots.exists,

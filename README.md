@@ -1,183 +1,202 @@
+<div align="right">
+
+English | [简体中文](README.zh-CN.md)
+
+</div>
+
 # geo-check-cn
 
-> 一条命令，60 秒看到你的网站在豆包 / 元宝 / Kimi / DeepSeek 上的 AI 可见性体检。
+> One command, 60 seconds: see whether your website is visible to Chinese AI engines (Doubao, Tencent Yuanbao, Kimi, DeepSeek).
 
-> **官方来源**：唯一官方下载页 https://www.lesiai.cn/geo-check/ · npm 包名 `geo-check-cn` · GitHub 仓库 `apollozhg/geo-check-cn`。本工具不提供 `curl | bash` 安装方式，也不要求注册或 API Key；如果你在其他地方看到不同的安装命令，请以本页和本仓库为准。
+`geo-check-cn` is a free, open-source Chinese AI visibility (Chinese GEO) single-page audit tool shipped as a **zero-dependency CLI + MCP skill**. Give it a URL and it checks whether Chinese AI crawlers can fetch your page, whether AI can extract an answer from it, and whether you have enough citation signals. It then outputs a Chinese/English Markdown or JSON report with a prioritized fix list.
 
-`geo-check-cn` 是一个免费开源的中文 AI 可见性（中文 GEO）单页体检工具，形态是 **零依赖 CLI + MCP skill**。给它一个网址，它会检查你的页面能不能被中文 AI 爬虫抓取、进来后能不能摘出答案、以及有没有足够的引用信号，然后输出一份中文 Markdown / JSON 报告和按影响排序的修复清单。
+- No signup, no API key, no login
+- Read-only: it never modifies your website
+- The free report is complete; nothing is locked
+- Also ships an MCP stdio server for Claude Code / Cursor and other agents
+- Defaults to English CLI output; use `--lang zh` or `LANG=zh_CN` for Chinese
 
-- 不用注册、不用 API Key、不用登录
-- 不修改你的网站，只读取公开页面
-- 免费版结果完整可用，不锁任何结果
-- 同时提供 MCP stdio 服务，Claude Code / Cursor 等 Agent 可直接调用
+> **Official source**: the only official download page is https://www.lesiai.cn/geo-check/ · npm package `geo-check-cn` · GitHub repository `apollozhg/geo-check-cn`. This tool does not ship a `curl | bash` installer and never asks for signup or an API key. If you see different install instructions elsewhere, treat this page and repository as the source of truth.
 
-## 免费下载
+## Free download
 
-- 在线下载页：**https://www.lesiai.cn/geo-check/**
-- 直接下载：[源码 zip](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.zip) · [npm 包 tgz](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.tgz) · [源码 tar.gz](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.tar.gz)
-- 下载后解压，用 Node.js 18+ 直接运行：`node bin/geo-check.js https://你的网站.com`
-- 也可以离线安装：`npm install -g ./geo-check-cn-0.1.0.tgz`
-- 校验值见 [SHA256SUMS.txt](https://www.lesiai.cn/geo-check/downloads/SHA256SUMS.txt)：zip `3e962ec6…42b7d`，tgz `e218bf92…0405`，tar.gz `b96618f5…f6b1`。
+- Download page: **https://www.lesiai.cn/geo-check/**
+- Direct downloads: [source zip](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.zip) · [npm tarball](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.tgz) · [source tar.gz](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.tar.gz)
+- After extracting, run with Node.js 18+: `node bin/geo-check.js https://your-site.com`
+- Or install offline: `npm install -g ./geo-check-cn-0.1.0.tgz`
+- Checksums: [SHA256SUMS.txt](https://www.lesiai.cn/geo-check/downloads/SHA256SUMS.txt) (zip `3e962ec6…42b7d`, tgz `e218bf92…0405`, tar.gz `b96618f5…f6b1`).
 
-## 快速开始
+## Quick start
 
 ```bash
-# npm 发布后可直接运行，无需安装
-npx geo-check-cn https://你的网站.com
+# After the npm release, no install needed:
+npx geo-check-cn https://your-site.com
 
-# 或者全局安装
+# Or install globally:
 npm install -g geo-check-cn
-geo-check https://你的网站.com
+geo-check https://your-site.com
 
-# 离线包（从下载页获取 tgz 后）
+# Offline tarball from the download page:
 npm install -g ./geo-check-cn-0.1.0.tgz
-geo-check https://你的网站.com
+geo-check https://your-site.com
+
+# Chinese report (or set GEO_CHECK_LANG=zh / LANG=zh_CN):
+geo-check https://your-site.com --lang zh
 ```
 
-常用选项：
+Common options:
 
 ```bash
-geo-check https://你的网站.com --json              # 输出 JSON
-geo-check https://你的网站.com --fix               # 生成 robots.txt / llms.txt / JSON-LD 修复包
-geo-check https://你的网站.com --fix-dir ./fix     # 指定修复包目录
-geo-check --demo                                   # 离线演示：修复前 vs 修复后
-geo-check mcp                                      # 启动 MCP stdio 服务
+geo-check https://your-site.com --lang zh        # Chinese human-readable output
+geo-check https://your-site.com --json           # JSON output (field names stay English)
+geo-check https://your-site.com --fix            # write robots.txt / llms.txt / JSON-LD fix bundle
+geo-check https://your-site.com --fix-dir ./fix  # choose fix bundle directory
+geo-check --demo                                 # offline before/after demo
+geo-check mcp                                    # start MCP stdio server
 ```
 
-## 它检查什么
+## What it checks
 
-总分 100 分，分为三个维度：
+100 points across three dimensions:
 
-| 维度 | 分值 | 检查内容 |
+| Dimension | Points | What it checks |
 | --- | --- | --- |
-| 抓取准入 | 40 | 豆包 `Bytespider`、腾讯元宝 `YuanbaoBot`、Kimi `KimiBot`、DeepSeek `DeepSeekBot` 是否被 robots.txt 拦截；sitemap 是否可发现；页面是否 noindex |
-| 可提取性 | 35 | 正文文字量、H1/H2 标题层级、段落是否自包含、FAQ 问答结构、价格参数表格、具体数字、图片 alt |
-| 引用信号 | 25 | `/llms.txt`、Organization / FAQPage 等 JSON-LD、canonical、更新时间、title/description、品牌实体信息 |
+| Crawl access | 40 | Whether robots.txt blocks Doubao `Bytespider`, Tencent Yuanbao `YuanbaoBot`, Kimi `KimiBot` or DeepSeek `DeepSeekBot`; sitemap discoverability; page-level `noindex` |
+| Extractability | 35 | Visible text length, H1/H2 hierarchy, self-contained paragraphs, FAQ structure, pricing/spec tables, concrete numbers, image alt text |
+| Citation signals | 25 | `/llms.txt`, Organization / FAQPage and other JSON-LD, canonical, updated date, title/description, brand entity information |
 
-扩展平台（百度、搜狗、360、华为小艺、ChatGPT、Perplexity、Claude）只展示放行/拦截状态，不影响核心中文引擎得分。
+Extra platforms (Baidu, Sogou, 360, Huawei Petal, ChatGPT, Perplexity, Claude) are shown as allowed/blocked but do not affect the score.
 
-规则集版本写在报告里（当前 `2026-12-cn.1`）。AI 爬虫 UA 会随平台调整，规则更新会同步提升版本号。
+The ruleset version is printed in every report (currently `2026-12-cn.1`). Crawler user agents change over time; rule updates bump the version.
 
-## 报告示例
+## Example report
 
-对一个有问题的站点，输出大概是这样（节选）：
+A rough excerpt for a page with issues:
 
 ```markdown
-# 中文 AI 可见性体检报告
+# Chinese AI Visibility Audit Report
 
-- 体检网址：https://demo-shop.example/
-- 规则版本：geo-check-cn 0.1.0 · 2026-12-cn.1
+- URL: https://demo-shop.example/
+- Ruleset: geo-check-cn 0.1.0 · 2026-12-cn.1
 
-## 总分：27 / 100 · D 级（危险）
+## Score: 27 / 100 · Grade D (Critical)
 
-- 抓取准入（AI 爬虫能不能进来）：`█████░░░░░` 20/40
-- 可提取性（进来后能不能摘出答案）：`█░░░░░░░░░` 4/35
-- 引用信号（愿不愿意引用并标注来源）：`█░░░░░░░░░` 3/25
+- Crawl access (Can AI crawlers get in): `█████░░░░░` 20/40
+- Extractability (Can AI pull out an answer): `█░░░░░░░░░` 4/35
+- Citation signals (Will AI cite and link you): `█░░░░░░░░░` 3/25
 
-**一句话结论：** 豆包、Kimi 当前被 robots.txt 拦截；最弱维度是「可提取性」4/35。先修第 1 项「豆包 爬虫（Bytespider）可抓取」。
+**TL;DR:** Doubao, Kimi currently blocked by robots.txt; weakest dimension: Extractability 4/35. Start with fix #1: Doubao crawler (Bytespider) is allowed.
 
-## 中文 AI 爬虫准入
+## Chinese AI crawler access
 
-| 引擎 | 爬虫 UA | 结果 | 依据 |
+| Engine | Crawler UA | Result | Evidence |
 | --- | --- | --- | --- |
-| 豆包 | `Bytespider` | ❌ 拦截 | Disallow: /（专属规则） |
-| 腾讯元宝 | `YuanbaoBot` | ✅ 放行 | Allow: /（通配规则） |
-| Kimi | `KimiBot` | ❌ 拦截 | Disallow: /（专属规则） |
-| DeepSeek | `DeepSeekBot` | ✅ 放行 | Allow: /（通配规则） |
+| Doubao | `Bytespider` | ❌ Blocked | Disallow: / (bot-specific rule) |
+| Tencent Yuanbao | `YuanbaoBot` | ✅ Allowed | Allow: / (wildcard rule) |
+| Kimi | `KimiBot` | ❌ Blocked | Disallow: / (bot-specific rule) |
+| DeepSeek | `DeepSeekBot` | ✅ Allowed | Allow: / (wildcard rule) |
 
-## 优先修复清单
+## Priority fixes
 
-### 1. 豆包 爬虫（Bytespider）可抓取（+8 分 · 抓取准入）
+### 1. Doubao crawler (Bytespider) is allowed (+8 pts · Crawl access)
 
-- 现状：命中 Disallow: /
-- 动作：在 robots.txt 为 Bytespider 单独放行：新增 User-agent: Bytespider 与 Allow: /，并确认没有更长的 Disallow 命中当前路径。--fix 可生成现成片段。
+- Current: Matched Disallow: / (bot-specific rule)
+- Action: Add a dedicated "User-agent: Bytespider" group with "Allow: /" in robots.txt ...
 ```
 
-完整示例见 [`examples/sample-report.md`](examples/sample-report.md)。
+Full samples: [`examples/sample-report.en.md`](examples/sample-report.en.md) · [`examples/sample-report.md`](examples/sample-report.md) (Chinese).
 
-## 修复前 vs 修复后
+## Before vs after
 
-`npx geo-check-cn --demo` 使用离线夹具，展示同一套规则下「只改站内文件」带来的变化：
+`npx geo-check-cn --demo` uses an offline fixture to show how far on-site file changes alone can move the score under the same ruleset:
 
-| 指标 | 修复前 | 修复后 | 变化 |
+| Metric | Before | After | Change |
 | --- | --- | --- | --- |
-| 总分 | 27/100（D） | 100/100（S） | +73 |
-| 抓取准入 | 20/40 | 40/40 | +20 |
-| 可提取性 | 4/35 | 35/35 | +31 |
-| 引用信号 | 3/25 | 25/25 | +22 |
+| Total | 27/100 (D) | 100/100 (S) | +73 |
+| Crawl access | 20/40 | 40/40 | +20 |
+| Extractability | 4/35 | 35/35 | +31 |
+| Citation signals | 3/25 | 25/25 | +22 |
 
-修复前被拦截的中文引擎：豆包、Kimi → 修复后：无。
+Chinese engines blocked before: Doubao, Kimi → after: none.
 
-## 一键生成修复材料
+## Generate fix files
 
 ```bash
-geo-check https://你的网站.com --fix
+geo-check https://your-site.com --fix
 ```
 
-会在 `./geo-check-fix` 生成（目录已存在时自动带时间戳，不覆盖旧文件）：
+Writes into `./geo-check-fix` (or a timestamped directory if it already exists, so old files are not overwritten):
 
-- `robots-snippet.txt`：放行被拦截中文 AI 爬虫的 robots.txt 片段
-- `llms.txt`：站点定位、核心页面、关键事实的脚手架
-- `jsonld-organization.json`：Organization 模板（品牌名、官网、sameAs、联系方式）
-- `jsonld-faq.json`：根据页面问句生成的 FAQPage 模板
-- `README-FIX.md`：合并顺序和优先修复清单
+- `robots-snippet.txt`: robots.txt snippet allowing blocked Chinese AI crawlers
+- `llms.txt`: scaffold for site positioning, key pages and key facts
+- `jsonld-organization.json`: Organization template (brand, site, sameAs, contact)
+- `jsonld-faq.json`: FAQPage template based on questions found on the page
+- `README-FIX.md`: merge order and priority fix list
 
-生成的是可复制模板，不会自动改你的网站。占位内容需要按实际情况补全，上线后再跑一次 `geo-check` 复检。
+The output is copy-ready templates; it never edits your website automatically. Fill in placeholders, deploy, then re-run `geo-check` to re-audit.
 
-## MCP skill：让 AI 编程 Agent 直接调用
+## MCP skill for AI coding agents
 
-`geo-check-cn` 自带 MCP stdio 服务，暴露两个工具：
+`geo-check-cn` includes an MCP stdio server exposing two tools:
 
-| 工具 | 作用 |
+| Tool | Purpose |
 | --- | --- |
-| `geo_check` | 对单个 URL 做体检，返回 Markdown 或 JSON 报告；可选附带修复材料 |
-| `geo_fix` | 返回 robots.txt 片段、llms.txt 脚手架和 JSON-LD 模板文本 |
+| `geo_check` | Audit one URL and return Markdown or JSON; optionally append fix material |
+| `geo_fix` | Return robots.txt snippet, llms.txt scaffold and JSON-LD template text |
 
-Claude Code：
+Claude Code:
 
 ```bash
 claude mcp add geo-check -- npx -y geo-check-cn mcp
 ```
 
-Cursor / Claude Desktop 配置示例见 [`examples/mcp.json`](examples/mcp.json)，Windows 可用 [`examples/mcp.windows.json`](examples/mcp.windows.json)。
+Cursor / Claude Desktop examples: [`examples/mcp.json`](examples/mcp.json) and [`examples/mcp.windows.json`](examples/mcp.windows.json). Pass `"lang": "zh"` in tool arguments for Chinese output; JSON field names always stay English.
 
-也可以把根目录的 [`SKILL.md`](SKILL.md) 复制到 `~/.claude/skills/geo-check/SKILL.md`（或项目内 `.claude/skills/geo-check/SKILL.md`），让 Agent 在用户问「我的网站能不能被豆包搜到」时自动使用。
+You can also copy [`SKILL.md`](SKILL.md) to `~/.claude/skills/geo-check/SKILL.md` (or `.claude/skills/geo-check/SKILL.md` inside a project).
 
-## 免费与边界
+## Language behavior
 
-- 免费体检本身完整可用，没有隐藏付费墙，也不要求注册后查看结果。
-- 只请求公开页面，不登录、不绕验证码、不执行前端 JS、不采集个人隐私。
-- 体检是单页快照：它回答「此刻能不能被找到」，受页面是否服务端直出、爬虫 UA 变化等影响，不代表平台最终是否推荐。
-- 中文 AI 爬虫名单（`Bytespider`、`YuanbaoBot`、`KimiBot`、`DeepSeekBot`）是社区维护的最佳努力清单，平台改名或新增爬虫时欢迎提 PR。
-- 报告里的评分是启发式规则，不是搜索引擎或 AI 平台的官方口径。
+- `--lang zh` / `--lang en` overrides everything.
+- Otherwise `GEO_CHECK_LANG`, then `LC_ALL`, `LC_MESSAGES`, `LANG` are checked; any `zh*` value selects Chinese.
+- Default is English.
+- JSON keys are always English (`score`, `checks`, `evidence`, `fixes`, ...); only human-readable values are localized.
 
-## 开发
+## Free and boundaries
+
+- The free audit is complete: no hidden paywall, no registration wall, no "upgrade to see results".
+- Public pages only: no login, no CAPTCHA bypass, no client-side JS execution, no personal data collection.
+- A single audit is a snapshot: it answers "can I be found right now", not "will AI recommend me". Results depend on server-rendered content and changing crawler user agents.
+- The Chinese AI crawler list (`Bytespider`, `YuanbaoBot`, `KimiBot`, `DeepSeekBot`) is a community-maintained best-effort list. PRs are welcome when platforms rename or add crawlers.
+- Scores are heuristic rules, not an official statement from any search or AI platform.
+
+## Development
 
 ```bash
 git clone https://github.com/apollozhg/geo-check-cn.git
 cd geo-check-cn
-npm test          # 使用 node:test，无需安装依赖
-npm run demo      # 离线演示
+npm test          # node:test, no dependencies to install
+npm run demo      # offline demo (English; add --lang zh for Chinese)
 npm pack --dry-run
 ```
 
-要求 Node.js 18+。零运行时依赖，使用内置 `fetch`、`node:test` 和原生 ESM。
-
-项目结构：
+Requires Node.js 18+. Zero runtime dependencies; uses built-in `fetch`, `node:test` and native ESM.
 
 ```
-bin/geo-check.js        命令行入口
-src/cli.js              参数解析与输出
-src/audit.js            抓取编排
-src/fetcher.js          超时、大小上限、GBK 兼容
-src/robots.js           robots.txt 解析（最长匹配 / 通配符 / $ 锚点）
-src/html.js             无依赖 HTML 信号抽取
-src/scoring.js          三维度评分
-src/fixes.js            修复产物生成
-src/report.js           Markdown / JSON 报告
-src/mcp.js              MCP stdio 服务
-fixtures/demo/          离线演示夹具
-test/                   单元测试与 CLI 测试
+bin/geo-check.js        CLI entry
+src/cli.js              argument parsing and output
+src/audit.js            fetch orchestration
+src/fetcher.js          timeout, size cap, GBK/GB18030 support
+src/robots.js           robots.txt parser (longest match / wildcards / $ anchor)
+src/html.js             dependency-free HTML signal extraction
+src/scoring.js          three-dimension scoring
+src/i18n.js             lightweight language resolution
+src/localize.js         English presentation layer
+src/fixes.js            fix artifact generation
+src/report.js           Markdown / JSON report renderers
+src/mcp.js              MCP stdio server
+fixtures/demo/          offline demo fixtures
+test/                   unit and CLI tests
+site/                   public download page (Cloudflare Worker static assets)
 ```
 
 ## License
@@ -186,4 +205,4 @@ MIT
 
 ---
 
-单次体检只能回答「此刻能不能被找到」。如果你想知道豆包 / 元宝 / Kimi / DeepSeek 是否持续推荐你、官网有没有被引用、竞品在不在抢你的位置，需要的是持续周更、跨平台对比、事件时间线和证据库：**https://lesiai.cn**
+A single audit only answers "can I be found right now". If you want to know whether Doubao / Yuanbao / Kimi / DeepSeek keep recommending you, whether your site is cited, and whether competitors are taking your place, that is a different question: continuous weekly tracking, cross-platform comparison, event timeline and an evidence library live at **https://lesiai.cn**.

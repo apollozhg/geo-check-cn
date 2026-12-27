@@ -22,7 +22,7 @@ async function dirExistsNonEmpty(dir) {
 /**
  * 写入修复包。
  * @param {object} result auditUrl 返回值
- * @param {{dir?: string, force?: boolean}} options
+ * @param {{dir?: string, force?: boolean, lang?: 'zh'|'en'}} options
  */
 export async function writeFixBundle(result, options = {}) {
   const requestedDir = path.resolve(options.dir || 'geo-check-fix');
@@ -32,8 +32,8 @@ export async function writeFixBundle(result, options = {}) {
   }
   await mkdir(dir, { recursive: true });
 
-  const { brand, files } = buildFixFiles(result);
-  const readme = buildFixReadme(result, files.map((f) => f.name));
+  const { brand, files } = buildFixFiles(result, options.lang || 'zh');
+  const readme = buildFixReadme(result, files.map((f) => f.name), options.lang || 'zh');
   const all = [
     ...files.map((f) => ({ name: f.name, content: f.content })),
     { name: 'README-FIX.md', content: readme },

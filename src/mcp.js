@@ -4,6 +4,8 @@
 import readline from 'node:readline';
 import { VERSION } from './constants.js';
 import { auditUrl } from './audit.js';
+import { resolveLang } from './i18n.js';
+import { localizeResult } from './localize.js';
 import { renderMarkdown } from './report.js';
 import { buildFixFiles, buildFixReadme } from './fixes.js';
 
@@ -27,7 +29,8 @@ const TOOLS = [
           type: 'boolean',
           description: '为 true 时在结果后附带 robots.txt 片段、llms.txt 脚手架和 JSON-LD 模板',
         },
-        timeoutMs: { type: 'number', description: '抓取超时毫秒数，默认 15000' },
+        timeoutMs: { type: 'number', description: '抓取超时毫秒数，默认 15000 / Fetch timeout in ms, default 15000' },
+        lang: { type: 'string', enum: ['zh', 'en'], description: '输出语言 / Output language, default from env or en' },
       },
       required: ['url'],
       additionalProperties: false,
@@ -37,12 +40,14 @@ const TOOLS = [
     name: 'geo_fix',
     description:
       '基于网址当前状态生成中文 AI 可见性修复包文本：robots.txt 放行片段、llms.txt 脚手架、'
-      + 'Organization 与 FAQPage JSON-LD 模板。只返回文本，不写磁盘。',
+      + 'Organization 与 FAQPage JSON-LD 模板。只返回文本，不写磁盘。'
+      + ' Generate the fix bundle as text (robots.txt snippet, llms.txt, Organization/FAQPage JSON-LD); does not write files.',
     inputSchema: {
       type: 'object',
       properties: {
         url: { type: 'string', description: '要生成修复材料的网址' },
         timeoutMs: { type: 'number', description: '抓取超时毫秒数，默认 15000' },
+        lang: { type: 'string', enum: ['zh', 'en'], description: '输出语言 / Output language' },
       },
       required: ['url'],
       additionalProperties: false,
@@ -57,33 +62,37 @@ function textResult(text, isError = false) {
   };
 }
 
-function fixBundleText(result) {
-  const { files } = buildFixFiles(result);
-  const parts = [buildFixReadme(result, [])];
+function fixBundleText(result, lang = 'zh') {
+  const { files } = buildFixFiles(result, lang);
+  const parts = [buildFixReadme(result, [], lang)];
   for (const file of files) {
-    parts.push(`\n## 文件：${file.name}\n`);
-    parts.push(`说明：${file.description}\n`);
+    parts.push(`\n## ${lang === 'zh' ? '文件' : 'File'}: ${file.name}\n`);
+    parts.push(`${lang === 'zh' ? '说明' : 'Description'}: ${file.description}\n`);
     parts.push('```\n' + file.content.trimEnd() + '\n```\n');
   }
   return parts.join('\n');
 }
 
-async function callTool(name, args = {}, audit = auditUrl) {
+async function callTool(name, args = {}, audit = auditUrl, defaultLang = 'en') {
+  const lang = args.lang ? resolveLang(args.lang, {}) : defaultLang;
   const url = args.url;
   if (!url || typeof url !== 'string') {
-    return textResult('缺少必填参数 url，例如 {"url": "https://example.com"}', true);
+    return textResult(lang === 'zh'
+      ? '缺少必填参数 url，例如 {"url": "https://example.com"}'
+      : 'Missing required argument url, e.g. {"url": "https://example.com"}', true);
   }
   const timeoutMs = Number(args.timeoutMs) > 0 ? Number(args.timeoutMs) : undefined;
 
   if (name === 'geo_check') {
     const result = await audit(url, { timeoutMs });
+    const display = localizeResult(result, lang);
     let text;
     if (args.format === 'json') {
-      text = JSON.stringify(args.fix ? { ...result, fixText: fixBundleText(result) } : result, null, 2);
+      text = JSON.stringify(args.fix ? { ...display, fixText: fixBundleText(result, lang) } : display, null, 2);
     } else {
-      text = renderMarkdown(result);
+      text = renderMarkdown(display, { lang });
       if (args.fix) {
-        text += '\n' + fixBundleText(result);
+        text += '\n' + fixBundleText(result, lang);
       }
     }
     return textResult(text);
@@ -91,7 +100,7 @@ async function callTool(name, args = {}, audit = auditUrl) {
 
   if (name === 'geo_fix') {
     const result = await audit(url, { timeoutMs });
-    return textResult(fixBundleText(result));
+    return textResult(fixBundleText(result, lang));
   }
 
   return textResult(`未知工具：${name}。可用工具：${TOOLS.map((t) => t.name).join('、')}`, true);
@@ -105,7 +114,7 @@ function makeError(id, code, message) {
   return { jsonrpc: '2.0', id: id ?? null, error: { code, message } };
 }
 
-export async function handleMessage(message, audit = auditUrl) {
+export async function handleMessage(message, audit = auditUrl, defaultLang = 'en') {
   if (!message || typeof message !== 'object') {
     return makeError(null, -32700, 'Parse error');
   }
@@ -125,9 +134,10 @@ export async function handleMessage(message, audit = auditUrl) {
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'geo-check-cn', version: VERSION },
         instructions:
-          '中文 AI 可见性单页体检工具。调用 geo_check(url) 获取三维度评分和修复清单；'
-          + '调用 geo_fix(url) 获取 robots.txt、llms.txt 和 JSON-LD 模板。'
-          + '免费结果完整可用。',
+          'Chinese AI visibility single-page audit. Call geo_check(url) for the 3-dimension score and fix list; '
+          + 'call geo_fix(url) for robots.txt, llms.txt and JSON-LD templates. '
+          + '中文 AI 可见性单页体检：调用 geo_check(url) 获取评分与修复清单，geo_fix(url) 获取修复模板。'
+          + ' The free result is complete and nothing is locked.',
       });
     }
     if (method === 'ping') {
@@ -140,21 +150,28 @@ export async function handleMessage(message, audit = auditUrl) {
       const name = params?.name;
       const args = params?.arguments || {};
       if (!TOOLS.some((t) => t.name === name)) {
-        return makeResponse(id, textResult(`未知工具：${name}`, true));
+        return makeResponse(id, textResult(defaultLang === 'zh'
+          ? `未知工具：${name}。可用工具：${TOOLS.map((t) => t.name).join('、')}`
+          : `Unknown tool: ${name}. Available tools: ${TOOLS.map((t) => t.name).join(', ')}`, true));
       }
-      const result = await callTool(name, args, audit);
+      const result = await callTool(name, args, audit, defaultLang);
       return makeResponse(id, result);
     }
     return makeError(id, -32601, `Method not found: ${method}`);
   } catch (err) {
     if (method === 'tools/call') {
-      return makeResponse(id, textResult(`体检失败：${err?.message || String(err)}`, true));
+      return makeResponse(id, textResult(
+        defaultLang === 'zh'
+          ? `体检失败：${err?.message || String(err)}`
+          : `Audit failed: ${err?.message || String(err)}`,
+        true,
+      ));
     }
     return makeError(id, -32603, err?.message || 'Internal error');
   }
 }
 
-export function startMcpServer({ input = process.stdin, output = process.stdout, audit = auditUrl } = {}) {
+export function startMcpServer({ input = process.stdin, output = process.stdout, audit = auditUrl, lang = 'en' } = {}) {
   const rl = readline.createInterface({ input, crlfDelay: Infinity });
   const send = (obj) => {
     if (!obj) return;
@@ -174,13 +191,13 @@ export function startMcpServer({ input = process.stdin, output = process.stdout,
     if (Array.isArray(message)) {
       const responses = [];
       for (const item of message) {
-        const res = await handleMessage(item, audit);
+        const res = await handleMessage(item, audit, lang);
         if (res) responses.push(res);
       }
       if (responses.length) output.write(JSON.stringify(responses) + '\n');
       return;
     }
-    const response = await handleMessage(message, audit);
+    const response = await handleMessage(message, audit, lang);
     send(response);
   });
 

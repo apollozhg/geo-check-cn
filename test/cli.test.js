@@ -23,30 +23,45 @@ test('cli：--version 与 --help', () => {
   assert.match(help.stdout, /--fix/);
   assert.match(help.stdout, /--json/);
   assert.match(help.stdout, /mcp/);
+  assert.match(help.stdout, /--lang/);
+
+  const helpZh = run(['--help', '--lang', 'zh']);
+  assert.equal(helpZh.status, 0);
+  assert.match(helpZh.stdout, /中文 AI 可见性单页体检/);
 });
 
-test('cli：--demo 输出修复前后对比', () => {
+test('cli：--demo 默认英文，--lang zh 输出中文，--json 保持机器可读', () => {
   const demo = run(['--demo']);
   assert.equal(demo.status, 0);
-  assert.match(demo.stdout, /修复前/);
-  assert.match(demo.stdout, /\| 总分 \| \d+\/100/);
+  assert.match(demo.stdout, /Before/);
+  assert.match(demo.stdout, /\| Total \| \d+\/100/);
   assert.match(demo.stdout, /https:\/\/lesiai\.cn/);
+
+  const demoZh = run(['--demo', '--lang', 'zh']);
+  assert.equal(demoZh.status, 0);
+  assert.match(demoZh.stdout, /修复前/);
+  assert.match(demoZh.stdout, /\| 总分 \| \d+\/100/);
 
   const json = run(['--demo', '--json']);
   assert.equal(json.status, 0);
   const payload = JSON.parse(json.stdout);
   assert.ok(payload.before.total < payload.after.total);
   assert.equal(payload.after.total, 100);
+  assert.deepEqual(payload.after.dimensions.map((d) => d.label), ['Crawl access', 'Extractability', 'Citation signals']);
 });
 
 test('cli：缺少网址或未知选项给出非零退出码', () => {
   const missing = run([]);
   assert.equal(missing.status, 1);
-  assert.match(missing.stderr, /缺少网址参数/);
+  assert.match(missing.stderr, /Missing URL argument/);
+
+  const missingZh = run(['--lang', 'zh']);
+  assert.equal(missingZh.status, 1);
+  assert.match(missingZh.stderr, /缺少网址参数/);
 
   const unknown = run(['--nope']);
   assert.equal(unknown.status, 1);
-  assert.match(unknown.stderr, /未知选项/);
+  assert.match(unknown.stderr, /Unknown option/);
 
   const invalid = run(['ftp://example.com']);
   assert.equal(invalid.status, 2);

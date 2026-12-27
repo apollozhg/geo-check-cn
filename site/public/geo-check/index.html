@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>geo-check-cn · 中文 AI 可见性单页体检（免费下载）</title>
-  <meta name="description" content="geo-check-cn 是免费开源的中文 AI 可见性单页体检 CLI。一条命令，60 秒检查你的网站在豆包、元宝、Kimi、DeepSeek 上能否被抓取、提取和引用。">
+  <meta name="description" content="geo-check-cn 是免费开源的中文 AI 可见性单页体检 CLI，支持中英文输出。一条命令，60 秒检查你的网站在豆包、元宝、Kimi、DeepSeek 上能否被抓取、提取和引用。">
   <style>
     :root {
       --bg: #0b1020;
@@ -97,9 +97,9 @@
     </div>
 
     <header class="hero">
-      <div class="pill">免费开源 · 无需注册 · 无需 API Key · <b>MIT</b></div>
+      <div class="pill">免费开源 · 无需注册 · 无需 API Key · 中英文双语 · <b>MIT</b></div>
       <h1>一条命令，60 秒看到你的网站在<br><span>豆包 / 元宝 / Kimi / DeepSeek</span> 上的 AI 可见性体检</h1>
-      <p class="lead">geo-check-cn 是一个面向中文 AI 引擎的单页体检工具。给一个网址，它会检查 AI 爬虫能不能进来、进来后能不能摘出答案、以及有没有足够的引用信号，并输出中文报告和按影响排序的修复清单。</p>
+      <p class="lead">geo-check-cn 是一个面向中文 AI 引擎的单页体检工具。给一个网址，它会检查 AI 爬虫能不能进来、进来后能不能摘出答案、以及有没有足够的引用信号，并输出中英文报告和按影响排序的修复清单。</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#download">免费下载 CLI</a>
         <a class="btn btn-ghost" href="#demo">看修复前后对比</a>
@@ -108,6 +108,7 @@
       <div class="meta-row">
         <span>Node.js 18+</span>
         <span>零运行时依赖</span>
+        <span>中英文输出（--lang zh / en）</span>
         <span>本地运行，不上传你的数据</span>
         <span>同时支持 MCP / Agent</span>
       </div>
@@ -139,17 +140,18 @@
 cd geo-check-cn
 
 # 2. 体检一个公开网址（需要 Node.js 18+）
-node bin/geo-check.js https://你的网站.com
+node bin/geo-check.js https://你的网站.com --lang zh
 
 # 3. 离线演示：修复前 27/100 → 修复后 100/100
-node bin/geo-check.js --demo
+node bin/geo-check.js --demo --lang zh
 
 # 4. 生成 robots.txt / llms.txt / JSON-LD 修复包
-node bin/geo-check.js https://你的网站.com --fix
+node bin/geo-check.js https://你的网站.com --fix --lang zh
 
 # 5. 启动 MCP stdio 服务（给 Claude Code / Cursor 调用）
-node bin/geo-check.js mcp</code></pre>
-        <p class="note">也可以离线安装 npm 包：<code>npm install -g ./geo-check-cn-0.1.0.tgz</code>，之后直接运行 <code>geo-check https://你的网站.com</code>。</p>
+node bin/geo-check.js mcp --lang zh</code></pre>
+        <p class="note">默认英文输出；加 <code>--lang zh</code> 或设置环境变量 <code>GEO_CHECK_LANG=zh</code> 即输出中文。JSON 字段名始终为英文，方便程序读取。</p>
+        <p class="note">也可以离线安装 npm 包：<code>npm install -g ./geo-check-cn-0.1.0.tgz</code>，之后直接运行 <code>geo-check https://你的网站.com --lang zh</code>。</p>
         <p class="note">下载前可核对校验值：<a href="/geo-check/downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>。唯一官方下载页是 https://www.lesiai.cn/geo-check/ ，本工具不提供 curl | bash 安装方式。</p>
       </div>
     </section>
@@ -228,7 +230,8 @@ node bin/geo-check.js mcp</code></pre>
         <div class="card">
           <h3>给 AI 编程 Agent 用</h3>
           <p>支持 MCP stdio，Claude Code / Cursor 可直接调用 <code>geo_check</code> 和 <code>geo_fix</code> 两个工具：</p>
-          <pre><code>claude mcp add geo-check -- node bin/geo-check.js mcp</code></pre>
+          <pre><code>claude mcp add geo-check -- node bin/geo-check.js mcp --lang zh</code></pre>
+          <p>也可以在工具参数里传 <code>"lang": "zh"</code> 或 <code>"en"</code>，让 Agent 按用户语言输出。</p>
         </div>
       </div>
     </section>
@@ -246,6 +249,10 @@ node bin/geo-check.js mcp</code></pre>
       <details>
         <summary>为什么我的分数不高？</summary>
         <p>常见原因：robots.txt 拦截了 Bytespider / KimiBot，没有 llms.txt，缺少 Organization / FAQPage JSON-LD，正文太少或段落不自包含，没有问答结构。报告会逐项给出证据和动作。</p>
+      </details>
+      <details>
+        <summary>支持英文吗？</summary>
+        <p>支持。CLI 默认输出英文，加 <code>--lang zh</code>（或设置 <code>GEO_CHECK_LANG=zh</code>、<code>LANG=zh_CN</code>）即输出中文；报告、修复材料、MCP 工具返回值都会跟随语言。JSON 字段名保持英文，方便脚本处理。仓库同时提供英文 README.md 与中文 README.zh-CN.md。</p>
       </details>
       <details>
         <summary>它和 lesiai.cn 是什么关系？</summary>
