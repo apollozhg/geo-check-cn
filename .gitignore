@@ -2,6 +2,10 @@ node_modules/
 geo-check-fix/
 geo-check-fix-*/
 npm-debug.log*
+.npmrc.publish*
+_publish*
+.wrangler/
 .DS_Store
 Thumbs.db
 *.tgz
+!site/public/geo-check/downloads/*.tgz

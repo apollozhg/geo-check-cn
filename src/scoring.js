@@ -130,7 +130,7 @@ function scoreExtract(page) {
   else if (textLength >= 400) textScore = 3;
   else if (textLength > 0) textScore = 1;
   const jsHint = textLength < 120 && Number(page?.scriptCount || 0) >= 3
-    ? '，正文很少且脚本较多，可能依赖 JS 渲染，AI 爬虫常拿不到内容'
+    ? '，正文很少且脚本较多，疑似 CSR 空壳（需人工确认），AI 爬虫常拿不到内容'
     : '';
   checks.push(makeCheck({
     id: 'extract.text',

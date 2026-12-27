@@ -1,0 +1,12 @@
+{
+  "name": "geo-check-cn",
+  "compatibility_date": "2026-03-12",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "none"
+  },
+  "routes": [
+    { "pattern": "www.lesiai.cn/geo-check*", "zone_name": "lesiai.cn" },
+    { "pattern": "lesiai.cn/geo-check*", "zone_name": "lesiai.cn" }
+  ]
+}

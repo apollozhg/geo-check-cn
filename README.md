@@ -2,6 +2,8 @@
 
 > 一条命令，60 秒看到你的网站在豆包 / 元宝 / Kimi / DeepSeek 上的 AI 可见性体检。
 
+> **官方来源**：唯一官方下载页 https://www.lesiai.cn/geo-check/ · npm 包名 `geo-check-cn` · GitHub 仓库 `apollozhg/geo-check-cn`。本工具不提供 `curl | bash` 安装方式，也不要求注册或 API Key；如果你在其他地方看到不同的安装命令，请以本页和本仓库为准。
+
 `geo-check-cn` 是一个免费开源的中文 AI 可见性（中文 GEO）单页体检工具，形态是 **零依赖 CLI + MCP skill**。给它一个网址，它会检查你的页面能不能被中文 AI 爬虫抓取、进来后能不能摘出答案、以及有没有足够的引用信号，然后输出一份中文 Markdown / JSON 报告和按影响排序的修复清单。
 
 - 不用注册、不用 API Key、不用登录
@@ -9,14 +11,26 @@
 - 免费版结果完整可用，不锁任何结果
 - 同时提供 MCP stdio 服务，Claude Code / Cursor 等 Agent 可直接调用
 
+## 免费下载
+
+- 在线下载页：**https://www.lesiai.cn/geo-check/**
+- 直接下载：[源码 zip](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.zip) · [npm 包 tgz](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.tgz) · [源码 tar.gz](https://www.lesiai.cn/geo-check/downloads/geo-check-cn-0.1.0.tar.gz)
+- 下载后解压，用 Node.js 18+ 直接运行：`node bin/geo-check.js https://你的网站.com`
+- 也可以离线安装：`npm install -g ./geo-check-cn-0.1.0.tgz`
+- 校验值见 [SHA256SUMS.txt](https://www.lesiai.cn/geo-check/downloads/SHA256SUMS.txt)：zip `3e962ec6…42b7d`，tgz `e218bf92…0405`，tar.gz `b96618f5…f6b1`。
+
 ## 快速开始
 
 ```bash
-# 直接运行，无需安装
+# npm 发布后可直接运行，无需安装
 npx geo-check-cn https://你的网站.com
 
 # 或者全局安装
 npm install -g geo-check-cn
+geo-check https://你的网站.com
+
+# 离线包（从下载页获取 tgz 后）
+npm install -g ./geo-check-cn-0.1.0.tgz
 geo-check https://你的网站.com
 ```
 

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>geo-check-cn · 中文 AI 可见性单页体检（免费下载）</title>
+  <meta name="description" content="geo-check-cn 是免费开源的中文 AI 可见性单页体检 CLI。一条命令，60 秒检查你的网站在豆包、元宝、Kimi、DeepSeek 上能否被抓取、提取和引用。">
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a31;
+      --panel-2: #0f162a;
+      --line: #24304f;
+      --text: #e8ecf8;
+      --muted: #9aa7c7;
+      --accent: #6ea8ff;
+      --accent-2: #59e0b2;
+      --warn: #ffb454;
+      --bad: #ff6b7a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(1200px 600px at 80% -10%, #1b2a55 0%, transparent 60%), var(--bg);
+      color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      line-height: 1.7;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 44px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; }
+    .logo { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: inline-flex; align-items: center; justify-content: center; color: #071225; font-weight: 900; font-size: 15px; }
+    .topbar nav { display: flex; gap: 18px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+    .topbar nav a { color: var(--muted); }
+    .hero { padding: 16px 0 30px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 13px; background: rgba(18,26,49,.7); }
+    .pill b { color: var(--accent-2); font-weight: 600; }
+    h1 { font-size: clamp(30px, 5vw, 52px); line-height: 1.18; margin: 18px 0 14px; letter-spacing: -.5px; }
+    h1 span { background: linear-gradient(100deg, #8fc1ff, #6ef0c8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { color: var(--muted); font-size: clamp(16px, 2.1vw, 19px); max-width: 780px; margin: 0 0 24px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: 15px; border: 1px solid transparent; transition: transform .12s ease, filter .12s ease; }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #4d8dff); color: #071225; box-shadow: 0 10px 30px rgba(88,148,255,.25); }
+    .btn-ghost { background: var(--panel); color: var(--text); border-color: var(--line); }
+    .btn-soft { background: rgba(89,224,178,.12); color: var(--accent-2); border-color: rgba(89,224,178,.3); }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 18px; color: var(--muted); font-size: 13px; }
+    .grid { display: grid; gap: 16px; }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { background: linear-gradient(180deg, rgba(20,29,54,.92), rgba(15,22,42,.92)); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    section { margin-top: 56px; }
+    section > h2 { font-size: clamp(22px, 3vw, 30px); margin: 0 0 8px; letter-spacing: -.2px; }
+    section > .sub { color: var(--muted); margin: 0 0 20px; max-width: 760px; }
+    pre { background: #080d1a; border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow: auto; font-size: 13.5px; line-height: 1.65; color: #d7e2ff; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+    p code, li code, td code { background: rgba(110,168,255,.12); color: #bcd5ff; padding: 2px 6px; border-radius: 6px; font-size: .92em; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .score-big { font-size: 40px; font-weight: 800; line-height: 1; }
+    .good { color: var(--accent-2); }
+    .bad { color: var(--bad); }
+    .warn { color: var(--warn); }
+    .downloads .card { display: flex; flex-direction: column; gap: 12px; }
+    .downloads .btn { width: fit-content; }
+    .note { color: var(--muted); font-size: 13px; }
+    .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .steps li { position: relative; padding: 14px 16px 14px 52px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; color: #cfd8f0; }
+    .steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 16px; top: 14px; width: 24px; height: 24px; border-radius: 8px; background: rgba(110,168,255,.15); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+    .faq details { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
+    .faq summary { cursor: pointer; font-weight: 600; }
+    .faq p { color: var(--muted); margin: 10px 0 0; }
+    footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    @media (max-width: 800px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .topbar nav { display: none; }
+      .wrap { padding: 20px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><span class="logo">G</span> geo-check-cn</div>
+      <nav>
+        <a href="#download">免费下载</a>
+        <a href="#how">怎么用</a>
+        <a href="#score">评分口径</a>
+        <a href="#faq">常见问题</a>
+        <a href="https://lesiai.cn" target="_blank" rel="noopener">乐思AI</a>
+      </nav>
+    </div>
+
+    <header class="hero">
+      <div class="pill">免费开源 · 无需注册 · 无需 API Key · <b>MIT</b></div>
+      <h1>一条命令，60 秒看到你的网站在<br><span>豆包 / 元宝 / Kimi / DeepSeek</span> 上的 AI 可见性体检</h1>
+      <p class="lead">geo-check-cn 是一个面向中文 AI 引擎的单页体检工具。给一个网址，它会检查 AI 爬虫能不能进来、进来后能不能摘出答案、以及有没有足够的引用信号，并输出中文报告和按影响排序的修复清单。</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#download">免费下载 CLI</a>
+        <a class="btn btn-ghost" href="#demo">看修复前后对比</a>
+        <a class="btn btn-soft" href="https://lesiai.cn" target="_blank" rel="noopener">持续追踪 → lesiai.cn</a>
+      </div>
+      <div class="meta-row">
+        <span>Node.js 18+</span>
+        <span>零运行时依赖</span>
+        <span>本地运行，不上传你的数据</span>
+        <span>同时支持 MCP / Agent</span>
+      </div>
+    </header>
+
+    <section id="download" class="downloads">
+      <h2>免费下载，本地运行</h2>
+      <p class="sub">可以免费下载。它不是必须联网的在线服务，下载后在你自己电脑上跑，只读取公开网页。当前版本 0.1.0，也可以直接下载源码包自行修改。</p>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>Windows / macOS / Linux 源码包（zip）</h3>
+          <p>推荐新手直接下载，解压后按下面的命令运行。</p>
+          <a class="btn btn-primary" href="/geo-check/downloads/geo-check-cn-0.1.0.zip" download>下载 .zip（约 60 KB）</a>
+        </div>
+        <div class="card">
+          <h3>npm 包归档（tgz）</h3>
+          <p>可以离线安装，不需要访问 npm registry。</p>
+          <a class="btn btn-ghost" href="/geo-check/downloads/geo-check-cn-0.1.0.tgz" download>下载 .tgz</a>
+        </div>
+        <div class="card">
+          <h3>tar.gz 源码包</h3>
+          <p>适合 Linux / macOS 服务器或 CI 环境。</p>
+          <a class="btn btn-ghost" href="/geo-check/downloads/geo-check-cn-0.1.0.tar.gz" download>下载 .tar.gz</a>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>下载后怎么运行</h3>
+        <pre><code># 1. 解压 zip 后进入目录（Windows 可以用 PowerShell 的 Expand-Archive）
+cd geo-check-cn
+
+# 2. 体检一个公开网址（需要 Node.js 18+）
+node bin/geo-check.js https://你的网站.com
+
+# 3. 离线演示：修复前 27/100 → 修复后 100/100
+node bin/geo-check.js --demo
+
+# 4. 生成 robots.txt / llms.txt / JSON-LD 修复包
+node bin/geo-check.js https://你的网站.com --fix
+
+# 5. 启动 MCP stdio 服务（给 Claude Code / Cursor 调用）
+node bin/geo-check.js mcp</code></pre>
+        <p class="note">也可以离线安装 npm 包：<code>npm install -g ./geo-check-cn-0.1.0.tgz</code>，之后直接运行 <code>geo-check https://你的网站.com</code>。</p>
+        <p class="note">下载前可核对校验值：<a href="/geo-check/downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>。唯一官方下载页是 https://www.lesiai.cn/geo-check/ ，本工具不提供 curl | bash 安装方式。</p>
+      </div>
+    </section>
+
+    <section id="demo">
+      <h2>修复前 27 分，修复后 100 分</h2>
+      <p class="sub">使用内置的离线演示夹具，只改站内文件（robots.txt、llms.txt、页面结构、JSON-LD），同一套规则下的分数变化：</p>
+      <div class="card">
+        <table>
+          <thead><tr><th>指标</th><th>修复前</th><th>修复后</th><th>变化</th></tr></thead>
+          <tbody>
+            <tr><td>总分</td><td class="bad">27 / 100（D）</td><td class="good">100 / 100（S）</td><td class="good">+73</td></tr>
+            <tr><td>抓取准入</td><td>20 / 40</td><td>40 / 40</td><td class="good">+20</td></tr>
+            <tr><td>可提取性</td><td>4 / 35</td><td>35 / 35</td><td class="good">+31</td></tr>
+            <tr><td>引用信号</td><td>3 / 25</td><td>25 / 25</td><td class="good">+22</td></tr>
+          </tbody>
+        </table>
+        <p class="note" style="margin-top:12px">修复前被拦截的中文引擎：豆包、Kimi；修复后：无。这个演示不联网，运行 <code>node bin/geo-check.js --demo</code> 可复现。</p>
+      </div>
+    </section>
+
+    <section id="score">
+      <h2>三维度评分，告诉 AI 为什么没找到你</h2>
+      <p class="sub">总分 100 分，每一项都有证据和修复动作，不编造数据，不承诺 AI 一定推荐。</p>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>抓取准入 <span class="good">40 分</span></h3>
+          <p>豆包 <code>Bytespider</code>、腾讯元宝 <code>YuanbaoBot</code>、Kimi <code>KimiBot</code>、DeepSeek <code>DeepSeekBot</code> 是否被 robots.txt 拦截；sitemap 是否可发现；页面是否 noindex。</p>
+        </div>
+        <div class="card">
+          <h3>可提取性 <span class="good">35 分</span></h3>
+          <p>正文文字量、H1/H2 层级、段落是否自包含、FAQ 问答结构、价格参数表格、关键数字、图片 alt。决定 AI 搜到后能不能把你的内容摘成答案。</p>
+        </div>
+        <div class="card">
+          <h3>引用信号 <span class="good">25 分</span></h3>
+          <p><code>/llms.txt</code>、Organization / FAQPage 等 JSON-LD、canonical、更新时间、title / description、品牌实体信息。决定 AI 愿不愿意引用并标注来源。</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>示例报告（节选）</h3>
+        <pre><code># 中文 AI 可见性体检报告
+- 体检网址：https://demo-shop.example/
+- 规则版本：geo-check-cn 0.1.0 · 2026-12-cn.1
+
+## 总分：27 / 100 · D 级（危险）
+
+- 抓取准入（AI 爬虫能不能进来）：20/40
+- 可提取性（进来后能不能摘出答案）：4/35
+- 引用信号（愿不愿意引用并标注来源）：3/25
+
+**一句话结论：** 豆包、Kimi 当前被 robots.txt 拦截；最弱维度是「可提取性」4/35。
+先修第 1 项「豆包 爬虫（Bytespider）可抓取」。
+
+| 引擎 | 爬虫 UA | 结果 | 依据 |
+| --- | --- | --- | --- |
+| 豆包 | Bytespider | ❌ 拦截 | Disallow: /（专属规则） |
+| 腾讯元宝 | YuanbaoBot | ✅ 放行 | Allow: /（通配规则） |
+| Kimi | KimiBot | ❌ 拦截 | Disallow: /（专属规则） |
+| DeepSeek | DeepSeekBot | ✅ 放行 | Allow: /（通配规则） |</code></pre>
+      </div>
+    </section>
+
+    <section id="how">
+      <h2>三步完成第一次体检</h2>
+      <ol class="steps">
+        <li>下载 zip 并解压，确认本机有 Node.js 18 或更高版本（<code>node -v</code>）。</li>
+        <li>运行 <code>node bin/geo-check.js https://你的网站.com</code>，等待 10 到 30 秒。</li>
+        <li>按报告里的「优先修复清单」改 robots.txt / llms.txt / 页面结构，再运行一次复检。</li>
+      </ol>
+      <div class="grid grid-2" style="margin-top:16px">
+        <div class="card">
+          <h3>一键生成修复材料</h3>
+          <pre><code>node bin/geo-check.js https://你的网站.com --fix</code></pre>
+          <p>生成 <code>robots-snippet.txt</code>、<code>llms.txt</code>、<code>jsonld-organization.json</code>、<code>jsonld-faq.json</code> 和 <code>README-FIX.md</code>。不会自动修改你的网站。</p>
+        </div>
+        <div class="card">
+          <h3>给 AI 编程 Agent 用</h3>
+          <p>支持 MCP stdio，Claude Code / Cursor 可直接调用 <code>geo_check</code> 和 <code>geo_fix</code> 两个工具：</p>
+          <pre><code>claude mcp add geo-check -- node bin/geo-check.js mcp</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="faq">
+      <h2>常见问题</h2>
+      <details open>
+        <summary>这个 CLI 可以被大家免费下载吗？还是只能在线使用？</summary>
+        <p>可以免费下载。它本身是一个本地 CLI 工具，不是在线服务：下载解压后用 Node.js 运行即可，不需要注册、不需要 API Key，也不会上传你的网页内容。源码包采用 MIT 协议，大家也可以自行修改和分发。在线页面只提供下载与说明，核心体检都在本地完成。</p>
+      </details>
+      <details>
+        <summary>会抓取我的隐私数据吗？</summary>
+        <p>不会。它只请求你指定的公开网页、同域名的 robots.txt、llms.txt 和 sitemap.xml；不登录、不绕验证码、不执行前端 JS，也不采集个人隐私。</p>
+      </details>
+      <details>
+        <summary>为什么我的分数不高？</summary>
+        <p>常见原因：robots.txt 拦截了 Bytespider / KimiBot，没有 llms.txt，缺少 Organization / FAQPage JSON-LD，正文太少或段落不自包含，没有问答结构。报告会逐项给出证据和动作。</p>
+      </details>
+      <details>
+        <summary>它和 lesiai.cn 是什么关系？</summary>
+        <p>geo-check-cn 是免费的「单页快照体检」，回答「此刻能不能被找到」。lesiai.cn 提供持续的跨平台追踪、竞品对比、事件时间线和证据库，回答「持续能不能被推荐」。免费工具完整可用，不锁任何结果。</p>
+      </details>
+    </section>
+
+    <footer>
+      <div>geo-check-cn · MIT License · 规则版本 2026-12-cn.1</div>
+      <div style="margin-top:8px">单次体检只回答「此刻能不能被找到」。想持续追踪豆包 / 元宝 / Kimi / DeepSeek 的提及率、引用率与竞品变化？→ <a href="https://lesiai.cn" target="_blank" rel="noopener">https://lesiai.cn</a></div>
+    </footer>
+  </div>
+</body>
+</html>
