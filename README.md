@@ -29,19 +29,16 @@ English | [简体中文](README.zh-CN.md)
 ## Quick start
 
 ```bash
-# After the npm release, no install needed:
-npx geo-check-cn https://your-site.com
+# Run directly from the extracted source (Node.js 18+, no install):
+node bin/geo-check.js https://your-site.com --lang zh
 
-# Or install globally:
-npm install -g geo-check-cn
-geo-check https://your-site.com
-
-# Offline tarball from the download page:
+# Or install the offline tarball from the download page (no npm registry):
 npm install -g ./geo-check-cn-0.1.0.tgz
-geo-check https://your-site.com
-
-# Chinese report (or set GEO_CHECK_LANG=zh / LANG=zh_CN):
 geo-check https://your-site.com --lang zh
+
+# These online commands become available after the npm release:
+# npx geo-check-cn https://your-site.com
+# npm install -g geo-check-cn
 ```
 
 Common options:
@@ -108,7 +105,7 @@ Full samples: [`examples/sample-report.en.md`](examples/sample-report.en.md) · 
 
 ## Before vs after
 
-`npx geo-check-cn --demo` uses an offline fixture to show how far on-site file changes alone can move the score under the same ruleset:
+`node bin/geo-check.js --demo` uses an offline fixture to show how far on-site file changes alone can move the score under the same ruleset:
 
 | Metric | Before | After | Change |
 | --- | --- | --- | --- |
@@ -144,13 +141,13 @@ The output is copy-ready templates; it never edits your website automatically. F
 | `geo_check` | Audit one URL and return Markdown or JSON; optionally append fix material |
 | `geo_fix` | Return robots.txt snippet, llms.txt scaffold and JSON-LD template text |
 
-Claude Code:
+Claude Code (offline source, point to the local script):
 
 ```bash
-claude mcp add geo-check -- npx -y geo-check-cn mcp
+claude mcp add geo-check -- node /your/path/bin/geo-check.js mcp
 ```
 
-Cursor / Claude Desktop examples: [`examples/mcp.json`](examples/mcp.json) and [`examples/mcp.windows.json`](examples/mcp.windows.json). Pass `"lang": "zh"` in tool arguments for Chinese output; JSON field names always stay English.
+Once the npm package is published, `npx -y geo-check-cn mcp` also works. Cursor / Claude Desktop examples: [`examples/mcp.json`](examples/mcp.json) and [`examples/mcp.windows.json`](examples/mcp.windows.json). Pass `"lang": "zh"` in tool arguments for Chinese output; JSON field names always stay English.
 
 You can also copy [`SKILL.md`](SKILL.md) to `~/.claude/skills/geo-check/SKILL.md` (or `.claude/skills/geo-check/SKILL.md` inside a project).
 
@@ -189,11 +186,14 @@ src/fetcher.js          timeout, size cap, GBK/GB18030 support
 src/robots.js           robots.txt parser (longest match / wildcards / $ anchor)
 src/html.js             dependency-free HTML signal extraction
 src/scoring.js          three-dimension scoring
+src/constants.js        ruleset version and platform list
 src/i18n.js             lightweight language resolution
 src/localize.js         English presentation layer
 src/fixes.js            fix artifact generation
+src/fixWriter.js        write fixes to a timestamped directory (never overwrite)
 src/report.js           Markdown / JSON report renderers
 src/mcp.js              MCP stdio server
+src/demo.js             offline demo fixture orchestration
 fixtures/demo/          offline demo fixtures
 test/                   unit and CLI tests
 site/                   public download page (Cloudflare Worker static assets)

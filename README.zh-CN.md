@@ -28,16 +28,16 @@
 ## 快速开始
 
 ```bash
-# npm 发布后可直接运行，无需安装
-npx geo-check-cn https://你的网站.com
+# 解压源码包后直接运行（Node.js 18+，无需安装）
+node bin/geo-check.js https://你的网站.com --lang zh
 
-# 或者全局安装
-npm install -g geo-check-cn
-geo-check https://你的网站.com
-
-# 离线包（从下载页获取 tgz 后）
+# 或离线安装下载页提供的 tgz（不访问 npm registry）
 npm install -g ./geo-check-cn-0.1.0.tgz
-geo-check https://你的网站.com
+geo-check https://你的网站.com --lang zh
+
+# 以下在线包命令将在 npm 包发布后可用：
+# npx geo-check-cn https://你的网站.com
+# npm install -g geo-check-cn
 ```
 
 常用选项：
@@ -100,11 +100,11 @@ geo-check mcp                                      # 启动 MCP stdio 服务
 - 动作：在 robots.txt 为 Bytespider 单独放行：新增 User-agent: Bytespider 与 Allow: /，并确认没有更长的 Disallow 命中当前路径。--fix 可生成现成片段。
 ```
 
-完整示例见 [`examples/sample-report.md`](examples/sample-report.md)。
+完整示例见 [`examples/sample-report.md`](examples/sample-report.md)（中文）· [`examples/sample-report.en.md`](examples/sample-report.en.md)（English）。
 
 ## 修复前 vs 修复后
 
-`npx geo-check-cn --demo` 使用离线夹具，展示同一套规则下「只改站内文件」带来的变化：
+`node bin/geo-check.js --demo` 使用离线夹具，展示同一套规则下「只改站内文件」带来的变化：
 
 | 指标 | 修复前 | 修复后 | 变化 |
 | --- | --- | --- | --- |
@@ -140,13 +140,13 @@ geo-check https://你的网站.com --fix
 | `geo_check` | 对单个 URL 做体检，返回 Markdown 或 JSON 报告；可选附带修复材料 |
 | `geo_fix` | 返回 robots.txt 片段、llms.txt 脚手架和 JSON-LD 模板文本 |
 
-Claude Code：
+Claude Code（离线源码，指向本地脚本，把路径换成你的实际解压目录）：
 
 ```bash
-claude mcp add geo-check -- npx -y geo-check-cn mcp
+claude mcp add geo-check -- node /你的路径/bin/geo-check.js mcp
 ```
 
-Cursor / Claude Desktop 配置示例见 [`examples/mcp.json`](examples/mcp.json)，Windows 可用 [`examples/mcp.windows.json`](examples/mcp.windows.json)。
+npm 包发布后也可直接用 `npx -y geo-check-cn mcp`。Cursor / Claude Desktop 配置示例见 [`examples/mcp.json`](examples/mcp.json)，Windows 可用 [`examples/mcp.windows.json`](examples/mcp.windows.json)。
 
 也可以把根目录的 [`SKILL.md`](SKILL.md) 复制到 `~/.claude/skills/geo-check/SKILL.md`（或项目内 `.claude/skills/geo-check/SKILL.md`），让 Agent 在用户问「我的网站能不能被豆包搜到」时自动使用。
 
@@ -180,11 +180,17 @@ src/fetcher.js          超时、大小上限、GBK 兼容
 src/robots.js           robots.txt 解析（最长匹配 / 通配符 / $ 锚点）
 src/html.js             无依赖 HTML 信号抽取
 src/scoring.js          三维度评分
+src/constants.js        规则集版本与平台清单
+src/i18n.js             轻量语言解析
+src/localize.js         英文展示层
 src/fixes.js            修复产物生成
+src/fixWriter.js        修复产物写目录（带时间戳，不覆盖旧文件）
 src/report.js           Markdown / JSON 报告
 src/mcp.js              MCP stdio 服务
+src/demo.js             离线演示夹具编排
 fixtures/demo/          离线演示夹具
 test/                   单元测试与 CLI 测试
+site/                   公开下载页（Cloudflare Worker 静态资源）
 ```
 
 ## License
