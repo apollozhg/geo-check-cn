@@ -63,7 +63,7 @@ geo-check mcp                                    # start MCP stdio server
 | Extractability | 35 | Visible text length, H1/H2 hierarchy, self-contained paragraphs, FAQ structure, pricing/spec tables, concrete numbers, image alt text |
 | Citation signals | 25 | `/llms.txt`, Organization / FAQPage and other JSON-LD, canonical, updated date, title/description, brand entity information |
 
-Extra platforms (Baidu, Sogou, 360, Huawei Petal, ChatGPT, Perplexity, Claude) are shown as allowed/blocked but do not affect the score.
+Extra platforms (Baidu, Sogou, 360, Huawei Petal, ChatGPT, ChatGPT Search, Perplexity, Claude) are shown as allowed/blocked but do not affect the score.
 
 The ruleset version is printed in every report (currently `2026-12-cn.1`). Crawler user agents change over time; rule updates bump the version.
 

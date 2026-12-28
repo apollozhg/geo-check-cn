@@ -62,7 +62,7 @@ geo-check mcp                                      # 启动 MCP stdio 服务
 | 可提取性 | 35 | 正文文字量、H1/H2 标题层级、段落是否自包含、FAQ 问答结构、价格参数表格、具体数字、图片 alt |
 | 引用信号 | 25 | `/llms.txt`、Organization / FAQPage 等 JSON-LD、canonical、更新时间、title/description、品牌实体信息 |
 
-扩展平台（百度、搜狗、360、华为小艺、ChatGPT、Perplexity、Claude）只展示放行/拦截状态，不影响核心中文引擎得分。
+扩展平台（百度、搜狗、360、华为小艺、ChatGPT、ChatGPT 搜索、Perplexity、Claude）只展示放行/拦截状态，不影响核心中文引擎得分。
 
 规则集版本写在报告里（当前 `2026-12-cn.1`）。AI 爬虫 UA 会随平台调整，规则更新会同步提升版本号。
 
