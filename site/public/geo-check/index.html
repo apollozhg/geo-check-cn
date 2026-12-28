@@ -241,8 +241,8 @@ node bin/geo-check.js mcp --lang zh</code></pre>
         <div class="card">
           <h3>给 AI 编程 Agent 用</h3>
           <p>支持 MCP stdio，Claude Code / Cursor 可直接调用 <code>geo_check</code> 和 <code>geo_fix</code> 两个工具：</p>
-          <pre><code>claude mcp add geo-check -- node bin/geo-check.js mcp --lang zh</code></pre>
-          <p>也可以在工具参数里传 <code>"lang": "zh"</code> 或 <code>"en"</code>，让 Agent 按用户语言输出。</p>
+          <pre><code>claude mcp add geo-check -- node /你的路径/bin/geo-check.js mcp --lang zh</code></pre>
+          <p>把 <code>/你的路径</code> 换成实际解压目录；也可以在工具参数里传 <code>"lang": "zh"</code> 或 <code>"en"</code>，让 Agent 按用户语言输出。</p>
         </div>
       </div>
     </section>
