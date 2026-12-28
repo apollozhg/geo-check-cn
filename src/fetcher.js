@@ -9,7 +9,7 @@ const MAX_BYTES = 3 * 1024 * 1024;
 
 export function normalizeUrl(input) {
   let raw = String(input || '').trim();
-  if (!raw) throw new Error('请提供要体检的网址，例如：geo-check https://example.com');
+  if (!raw) throw new Error('请提供要体检的网址，例如：node bin/geo-check.js https://example.com');
   if (!/^https?:\/\//i.test(raw)) {
     if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) {
       throw new Error('只支持 http:// 或 https:// 网址');

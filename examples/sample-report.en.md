@@ -1,7 +1,7 @@
 # Chinese AI Visibility Audit Report
 
 - URL: https://demo-shop.example/
-- Audited at: 2026-12-28 07:57
+- Audited at: 2026-12-28 10:37
 - Ruleset: geo-check-cn 0.1.0 · 2026-12-cn.1
 
 ## Score: 27 / 100 · Grade D (Critical)
@@ -103,8 +103,8 @@ Other fixes:
 
 ## Next steps
 
-- Generate fix files: `geo-check https://demo-shop.example/ --fix`
-- Re-audit after deploying: `geo-check https://demo-shop.example/`
+- Generate fix files: `node bin/geo-check.js https://demo-shop.example/ --fix`
+- Re-audit after deploying: `node bin/geo-check.js https://demo-shop.example/`
 - A single audit only answers "can I be found right now"; it does not guarantee an AI recommendation.
 
 ---

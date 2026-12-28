@@ -44,6 +44,7 @@ geo-check https://your-site.com --lang zh
 Common options:
 
 ```bash
+# geo-check is the installed command name; for a source checkout, use node bin/geo-check.js
 geo-check https://your-site.com --lang zh        # Chinese human-readable output
 geo-check https://your-site.com --json           # JSON output (field names stay English)
 geo-check https://your-site.com --fix            # write robots.txt / llms.txt / JSON-LD fix bundle
@@ -119,7 +120,7 @@ Chinese engines blocked before: Doubao, Kimi → after: none.
 ## Generate fix files
 
 ```bash
-geo-check https://your-site.com --fix
+node bin/geo-check.js https://your-site.com --fix
 ```
 
 Writes into `./geo-check-fix` (or a timestamped directory if it already exists, so old files are not overwritten):
@@ -130,7 +131,7 @@ Writes into `./geo-check-fix` (or a timestamped directory if it already exists, 
 - `jsonld-faq.json`: FAQPage template based on questions found on the page
 - `README-FIX.md`: merge order and priority fix list
 
-The output is copy-ready templates; it never edits your website automatically. Fill in placeholders, deploy, then re-run `geo-check` to re-audit.
+The output is copy-ready templates; it never edits your website automatically. Fill in placeholders, deploy, then re-run `node bin/geo-check.js` to re-audit.
 
 ## MCP skill for AI coding agents
 

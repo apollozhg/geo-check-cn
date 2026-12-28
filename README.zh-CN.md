@@ -43,6 +43,7 @@ geo-check https://你的网站.com --lang zh
 常用选项：
 
 ```bash
+# geo-check 为安装后命令名；源码直跑替换为 node bin/geo-check.js
 geo-check https://你的网站.com --lang zh        # 中文输出
 geo-check https://你的网站.com --json              # 输出 JSON
 geo-check https://你的网站.com --fix               # 生成 robots.txt / llms.txt / JSON-LD 修复包
@@ -118,7 +119,7 @@ geo-check mcp                                      # 启动 MCP stdio 服务
 ## 一键生成修复材料
 
 ```bash
-geo-check https://你的网站.com --fix
+node bin/geo-check.js https://你的网站.com --fix
 ```
 
 会在 `./geo-check-fix` 生成（目录已存在时自动带时间戳，不覆盖旧文件）：
@@ -129,7 +130,7 @@ geo-check https://你的网站.com --fix
 - `jsonld-faq.json`：根据页面问句生成的 FAQPage 模板
 - `README-FIX.md`：合并顺序和优先修复清单
 
-生成的是可复制模板，不会自动改你的网站。占位内容需要按实际情况补全，上线后再跑一次 `geo-check` 复检。
+生成的是可复制模板，不会自动改你的网站。占位内容需要按实际情况补全，上线后再跑一次 `node bin/geo-check.js` 复检。
 
 ## MCP skill：让 AI 编程 Agent 直接调用
 

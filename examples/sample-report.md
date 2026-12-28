@@ -1,7 +1,7 @@
 # 中文 AI 可见性体检报告
 
 - 体检网址: https://demo-shop.example/
-- 体检时间: 2026-12-28 07:57
+- 体检时间: 2026-12-28 10:37
 - 规则版本: geo-check-cn 0.1.0 · 2026-12-cn.1
 
 ## 总分：27 / 100 · D 级（危险）
@@ -103,8 +103,8 @@
 
 ## 下一步
 
-- 生成修复文件：`geo-check https://demo-shop.example/ --fix`
-- 改完后复检：`geo-check https://demo-shop.example/`
+- 生成修复文件：`node bin/geo-check.js https://demo-shop.example/ --fix`
+- 改完后复检：`node bin/geo-check.js https://demo-shop.example/`
 - 单次体检只回答「此刻能不能被找到」，不保证 AI 一定推荐。
 
 ---

@@ -189,12 +189,12 @@ async function runAudit(url, opts, lang) {
         text += `\n## 已生成修复文件\n\n目录：\`${fixInfo.dir}\`\n\n`;
         for (const name of fixInfo.files) text += `- ${name}\n`;
         text += '\n按 README-FIX.md 合并 robots.txt 并上线 llms.txt / JSON-LD 后，再跑\n'
-          + `\`geo-check ${result.url}\` 复检。\n`;
+          + `\`node bin/geo-check.js ${result.url}\` 复检。\n`;
       } else {
         text += `\n## Fix files generated\n\nDirectory: \`${fixInfo.dir}\`\n\n`;
         for (const name of fixInfo.files) text += `- ${name}\n`;
         text += '\nMerge the robots.txt snippet and publish llms.txt / JSON-LD as described in README-FIX.md, then re-run\n'
-          + `\`geo-check ${result.url}\`.\n`;
+          + `\`node bin/geo-check.js ${result.url}\`.\n`;
       }
     }
     process.stdout.write(text);
