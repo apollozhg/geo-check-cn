@@ -47,6 +47,8 @@
     .btn-ghost { background: var(--panel); color: var(--text); border-color: var(--line); }
     .btn-soft { background: rgba(89,224,178,.12); color: var(--accent-2); border-color: rgba(89,224,178,.3); }
     .meta-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 18px; color: var(--muted); font-size: 13px; }
+    .gh-row { align-items: center; gap: 10px; }
+    .gh-row img { height: 20px; border-radius: 4px; }
     .grid { display: grid; gap: 16px; }
     .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -111,6 +113,15 @@
         <span>中英文输出（--lang zh / en）</span>
         <span>本地运行，不上传你的数据</span>
         <span>同时支持 MCP / Agent</span>
+      </div>
+      <div class="meta-row gh-row">
+        <a href="https://github.com/apollozhg/geo-check-cn" target="_blank" rel="noopener" aria-label="GitHub 源码仓库 stars">
+          <img src="https://img.shields.io/github/stars/apollozhg/geo-check-cn?style=flat-square&logo=github&label=stars" alt="GitHub stars" loading="lazy">
+        </a>
+        <a href="https://github.com/apollozhg/geo-check-cn" target="_blank" rel="noopener" aria-label="GitHub forks">
+          <img src="https://img.shields.io/github/forks/apollozhg/geo-check-cn?style=flat-square&logo=github&label=forks" alt="GitHub forks" loading="lazy">
+        </a>
+        <a href="https://github.com/apollozhg/geo-check-cn" target="_blank" rel="noopener">源码仓库 ↗</a>
       </div>
     </header>
 
