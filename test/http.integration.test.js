@@ -38,9 +38,14 @@ function startServer() {
         return;
       }
       try {
-        const body = await readFile(path.join(AFTER_ROOT, name));
+        const raw = await readFile(path.join(AFTER_ROOT, name));
+        const port = server.address().port;
+        const base = `http://127.0.0.1:${port}`;
+        // 夹具里的域名改写为本地 origin，使 canonical/sitemap/JSON-LD 与被体检页面同域，
+        // 同时避免真实抓取时去外网访问 demo-shop.example。
+        const text = raw.toString('utf8').replaceAll('https://demo-shop.example', base);
         res.writeHead(200, { 'content-type': contentTypeFor(name) });
-        res.end(body);
+        res.end(Buffer.from(text, 'utf8'));
       } catch {
         res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
         res.end('Not Found');
